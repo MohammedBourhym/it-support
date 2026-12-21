@@ -1,0 +1,302 @@
+name: Build, Push and Deploy to EKS
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'server/services/**'
+      - 'manifests/**'
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  ECR_REGISTRY: ${{ vars.ECR_REGISTRY }} # e.g. 123456789012.dkr.ecr.us-east-1.amazonaws.com
+  EKS_CLUSTER_NAME: ${{ vars.EKS_CLUSTER_NAME || 'ticket-cluster' }}
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      user-service: ${{ steps.filter.outputs.user-service }}
+      ticket-service: ${{ steps.filter.outputs.ticket-service }}
+      chat-service: ${{ steps.filter.outputs.chat-service }}
+      config-server: ${{ steps.filter.outputs.config-server }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v2
+        id: filter
+        with:
+          filters: |
+            user-service:
+              - 'server/services/user-service/**'
+            ticket-service:
+              - 'server/services/ticket-service/**'
+            chat-service:
+              - 'server/services/chat-service/**'
+            config-server:
+              - 'server/services/config-server/**'
+              - 'server/services/config/**'
+
+  build-user-service:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.user-service == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          
+      - name: Build with Maven
+        run: |
+          cd server/services/user-service
+          mvn clean package -DskipTests
+          
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+        
+      - name: Build and push Docker image
+        env:
+          IMAGE_TAG: v1.0.0
+        run: |
+          cd server/services/user-service
+          docker build -t ${{ env.ECR_REGISTRY }}/ticket/user-service:${{ env.IMAGE_TAG }} .
+          docker push ${{ env.ECR_REGISTRY }}/ticket/user-service:${{ env.IMAGE_TAG }}
+          
+      - name: Update manifest
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git fetch origin main
+          git checkout main
+          git pull origin main
+          sed -i "s|image: ${{ env.ECR_REGISTRY }}/ticket/user-service:.*|image: ${{ env.ECR_REGISTRY }}/ticket/user-service:${{ env.IMAGE_TAG }}|g" manifests/user-service.yaml
+          git add manifests/user-service.yaml
+          git commit -m "Update user-service image to ${{ env.IMAGE_TAG }}" || echo "No changes"
+          git push origin main
+
+  build-ticket-service:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.ticket-service == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          
+      - name: Build with Maven
+        run: |
+          cd server/services/ticket-service
+          mvn clean package -DskipTests
+          
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+        
+      - name: Build and push Docker image
+        env:
+          IMAGE_TAG: v1.0.0
+        run: |
+          cd server/services/ticket-service
+          docker build -t ${{ env.ECR_REGISTRY }}/ticket/ticket-service:${{ env.IMAGE_TAG }} .
+          docker push ${{ env.ECR_REGISTRY }}/ticket/ticket-service:${{ env.IMAGE_TAG }}
+          
+      - name: Update manifest
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git fetch origin main
+          git checkout main
+          git pull origin main
+          sed -i "s|image: ${{ env.ECR_REGISTRY }}/ticket/ticket-service:.*|image: ${{ env.ECR_REGISTRY }}/ticket/ticket-service:${{ env.IMAGE_TAG }}|g" manifests/ticket-service.yaml
+          git add manifests/ticket-service.yaml
+          git commit -m "Update ticket-service image to ${{ env.IMAGE_TAG }}" || echo "No changes"
+          git push origin main
+
+  build-chat-service:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.chat-service == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          
+      - name: Build with Maven
+        run: |
+          cd server/services/chat-service
+          mvn clean package -DskipTests
+          
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+        
+      - name: Build and push Docker image
+        env:
+          IMAGE_TAG: v1.0.0
+        run: |
+          cd server/services/chat-service
+          docker build -t ${{ env.ECR_REGISTRY }}/ticket/chat-service:${{ env.IMAGE_TAG }} .
+          docker push ${{ env.ECR_REGISTRY }}/ticket/chat-service:${{ env.IMAGE_TAG }}
+          
+      - name: Update manifest
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git fetch origin main
+          git checkout main
+          git pull origin main
+          sed -i "s|image: ${{ env.ECR_REGISTRY }}/ticket/chat-service:.*|image: ${{ env.ECR_REGISTRY }}/ticket/chat-service:${{ env.IMAGE_TAG }}|g" manifests/chat-service.yaml
+          git add manifests/chat-service.yaml
+          git commit -m "Update chat-service image to ${{ env.IMAGE_TAG }}" || echo "No changes"
+          git push origin main
+
+  build-config-server:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.config-server == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          
+      - name: Copy config files
+        run: |
+          mkdir -p server/services/config-server/config
+          cp -r server/services/config/* server/services/config-server/config/
+          ls -la server/services/config-server/config/
+          
+      - name: Build with Maven
+        run: |
+          cd server/services/config-server
+          mvn clean package -DskipTests
+          
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+          
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+        
+      - name: Build and push Docker image
+        env:
+          IMAGE_TAG: v1.0.0
+        run: |
+          cd server/services/config-server
+          docker build -t ${{ env.ECR_REGISTRY }}/ticket/config-server:${{ env.IMAGE_TAG }} .
+          docker push ${{ env.ECR_REGISTRY }}/ticket/config-server:${{ env.IMAGE_TAG }}
+          
+      - name: Update manifest
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git fetch origin main
+          git checkout main
+          git pull origin main
+          sed -i "s|image: ${{ env.ECR_REGISTRY }}/ticket/config-server:.*|image: ${{ env.ECR_REGISTRY }}/ticket/config-server:${{ env.IMAGE_TAG }}|g" manifests/config-server.yaml
+          git add manifests/config-server.yaml
+          git commit -m "Update config-server image to ${{ env.IMAGE_TAG }}" || echo "No changes"
+          git push origin main
+
+  deploy-to-eks:
+    needs: [build-user-service, build-ticket-service, build-chat-service, build-config-server]
+    if: |
+      always() && 
+      (needs.build-user-service.result == 'success' || needs.build-user-service.result == 'skipped') &&
+      (needs.build-ticket-service.result == 'success' || needs.build-ticket-service.result == 'skipped') &&
+      (needs.build-chat-service.result == 'success' || needs.build-chat-service.result == 'skipped') &&
+      (needs.build-config-server.result == 'success' || needs.build-config-server.result == 'skipped') &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Update kubeconfig
+        run: |
+          aws eks update-kubeconfig --region ${{ env.AWS_REGION }} --name ${{ env.EKS_CLUSTER_NAME }}
+      
+      - name: Deploy to EKS
+        run: |
+          # Apply manifests using kustomize
+          kubectl apply -k manifests/
+          
+          # Wait for rollout to complete
+          echo "Waiting for deployments to be ready..."
+          kubectl rollout status deployment/config-server -n ticket-app --timeout=5m || true
+          kubectl rollout status deployment/user-service -n ticket-app --timeout=5m || true
+          kubectl rollout status deployment/ticket-service -n ticket-app --timeout=5m || true
+          kubectl rollout status deployment/chat-service -n ticket-app --timeout=5m || true
+      
+      - name: Verify deployment
+        run: |
+          echo "=== Pods Status ==="
+          kubectl get pods -n ticket-app
+          echo ""
+          echo "=== Services ==="
+          kubectl get svc -n ticket-app
+          echo ""
+          echo "=== Ingress ==="
+          kubectl get ingress -n ticket-app

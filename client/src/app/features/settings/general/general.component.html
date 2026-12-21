@@ -1,0 +1,93 @@
+<div class="max-w-4xl mx-auto p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h2 class="text-xl font-semibold text-gray-900">Profile</h2>
+      <p class="text-sm text-gray-600">Basic account info — edit when needed</p>
+    </div>
+
+    <div>
+      <button *ngIf="!isEditing()" (click)="toggleEdit()"
+              class="flex items-center gap-2 px-3 py-1.5 border rounded text-sm bg-white hover:bg-gray-50">
+        <ng-icon name="matEditOutline"></ng-icon>
+        Edit
+      </button>
+
+      <div *ngIf="isEditing()" class="flex gap-2">
+        <button (click)="onCancel()" type="button"
+                class="px-3 py-1.5 border rounded text-sm bg-white hover:bg-gray-50">
+          <ng-icon name="matCloseOutline"></ng-icon>
+          Cancel
+        </button>
+        <button (click)="onSave()" [disabled]="editForm.invalid || isSaving()"
+                class="px-3 py-1.5 rounded text-sm bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
+          <ng-icon name="matSaveOutline"></ng-icon>
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg border border-gray-200 p-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-1 text-center">
+        <img [src]="editForm.value.avatar || currentUser()?.avatar || '/logo.png'"
+             alt="avatar" class="avatar mx-auto mb-3" />
+
+        <div *ngIf="isEditing()" class="flex justify-center gap-2">
+          <label class="flex items-center gap-2 px-3 py-1 border rounded text-sm cursor-pointer hover:bg-gray-50">
+            <ng-icon name="matCameraAltOutline"></ng-icon>
+            Change
+            <input type="file" accept="image/*" class="hidden" (change)="onAvatarChange($event)" />
+          </label>
+          <button type="button" (click)="removeAvatar()"
+                  class="px-3 py-1 border rounded text-sm hover:bg-red-50 flex items-center gap-2">
+            <ng-icon name="matDeleteOutline"></ng-icon>
+            Remove
+          </button>
+        </div>
+
+        <div *ngIf="!isEditing()" class="text-sm text-gray-600 mt-2">
+          {{ currentUser()?.role | uppercase }}
+        </div>
+      </div>
+
+      <div class="lg:col-span-2">
+        <form [formGroup]="editForm" (ngSubmit)="onSave()" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">First name</label>
+              <input formControlName="firstName" [readonly]="!isEditing()"
+                     class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Last name</label>
+              <input formControlName="lastName" [readonly]="!isEditing()"
+                     class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Email</label>
+              <input formControlName="email" [readonly]="!isEditing()"
+                     class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Phone</label>
+              <input formControlName="phone" [readonly]="!isEditing()"
+                     class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            </div>
+          </div>
+
+          <div *ngIf="currentUser()?.role === 'customer'">
+            <label class="block text-sm font-medium text-gray-700">Company</label>
+            <input formControlName="company" [readonly]="!isEditing()"
+                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500" />
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

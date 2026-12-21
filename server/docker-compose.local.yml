@@ -1,0 +1,286 @@
+version: '3.8'
+
+services:
+
+  user-service-db:
+    image: postgres:16-alpine
+    container_name: user-service-db
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: ${POSTGRES_USER:-ticket_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+    ports:
+      - "5000:5432"
+    volumes:
+      - user_service_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 350M
+    command: ["postgres", "-N", "50"] # reduces max connections
+    networks:
+      - internal
+
+  ticket-service-db:
+     image: postgres:16-alpine
+     container_name: ticket-service-db
+     environment:
+       POSTGRES_DB: db
+       POSTGRES_USER: Boo
+       POSTGRES_PASSWORD: password
+     ports:
+       - "5001:5432"
+     volumes:
+       - ticket_service_data:/var/lib/postgresql/data
+     deploy:
+       resources:
+         limits:
+           memory: 350M
+     command: ["postgres", "-N", "50"]
+     networks:
+       - internal
+
+  # notification-service-db:
+  #  image: postgres:16-alpine
+  #  container_name: notification-service-db
+  #  environment:
+  #    POSTGRES_DB: db
+  #    POSTGRES_USER: Boo
+  #    POSTGRES_PASSWORD: password
+  #  ports:
+  #    - "5002:5432"
+  #  volumes:
+  #    - notification_service_data:/var/lib/postgresql/data
+  #  deploy:
+  #    resources:
+  #      limits:
+  #        memory: 350M
+  #  command: ["postgres", "-N", "50"]
+  #  networks:
+  #    - internal
+
+  chat-service-db:
+    image: postgres:16-alpine
+    container_name: chat-service-db
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: ${POSTGRES_USER:-ticket_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local}
+    ports:
+      - "5003:5432"
+    volumes:
+      - chat_service_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 350M
+    command: ["postgres", "-N", "50"]
+    networks:
+      - internal
+
+
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092'
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+      KAFKA_LISTENERS: 'PLAINTEXT://kafka:29092,CONTROLLER://kafka:29093,PLAINTEXT_HOST://0.0.0.0:9092'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    deploy:
+      resources:
+        limits:
+          memory: 700M
+    networks:
+      - internal
+
+
+
+  config-server:
+    build:
+      context: ./services/config-server
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    volumes:
+      - ./services/config:/app/config
+    networks:
+      - internal
+
+  discovery-server:
+    build:
+      context: ./services/discovery-server
+      dockerfile: Dockerfile
+    container_name: discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    networks:
+      - internal
+    depends_on:
+      - config-server
+
+
+
+
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    container_name: user-service
+    ports:
+      - "4000:4000"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+      SPRING_PROFILE: local
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+      JWT_SECRET: ${JWT_SECRET}
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    depends_on:
+      - user-service-db
+      - discovery-server
+      - config-server
+      - kafka
+    networks:
+      - internal
+
+  ticket-service:
+     build:
+       context: ./services/ticket-service
+       dockerfile: Dockerfile
+     container_name: ticket-service
+     ports:
+       - "4001:4001"
+     environment:
+       JAVA_OPTS: "-Xms256m -Xmx512m"
+       SPRING_PROFILE: local
+       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+       AWS_REGION: ${AWS_REGION}
+       AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+     deploy:
+       resources:
+         limits:
+           memory: 600M
+     depends_on:
+       - ticket-service-db
+       - discovery-server
+       - config-server
+       - kafka
+     networks:
+       - internal
+
+#  notification-service:
+#    build:
+#      context: ./services/notification-service
+#      dockerfile: Dockerfile
+#    container_name: notification-service
+#    ports:
+#      - "4002:4002"
+#    environment:
+#      JAVA_OPTS: "-Xms256m -Xmx512m"
+#    deploy:
+#      resources:
+#        limits:
+#          memory: 600M
+#    depends_on:
+#      - notification-service-db
+#      - discovery-server
+#      - config-server
+#      - kafka
+#    networks:
+#      - internal
+
+  chat-service:
+    build:
+      context: ./services/chat-service
+      dockerfile: Dockerfile
+    container_name: chat-service
+    ports:
+      - "4003:4003"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+      SPRING_PROFILE: local
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    depends_on:
+      - chat-service-db
+      - discovery-server
+      - config-server
+      - kafka
+    networks:
+      - internal
+
+
+  # AI Agent
+  # agent-service:
+  #   build:
+  #     context: ./services/agent-server
+  #     dockerfile: Dockerfile
+  #   container_name: agent-service
+  #   environment:
+  #     - GEMINI_API_KEY=${GEMINI_API_KEY}
+  #     - GEMINI_PROJECT_ID=${GEMINI_PROJECT_ID:-your-project-id}
+  #     - JAVA_OPTS=-Xms256m -Xmx512m
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 600M
+  #   ports:
+  #     - "4004:4004"
+  #   depends_on:
+  #     - discovery-server
+  #     - config-server
+  #     - kafka
+  #   networks:
+  #     - internal
+
+
+
+volumes:
+  user_service_data:
+  ticket_service_data:
+#  notification_service_data:
+  chat_service_data:
+
+networks:
+  internal:
+    driver: bridge

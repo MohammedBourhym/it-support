@@ -1,0 +1,32 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:native}
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:/app/config  # Read from container filesystem
+
+---
+spring:
+  config:
+    activate:
+      on-profile: awss3
+  cloud:
+    config:
+      server:
+        awss3:
+          region: ${AWS_REGION:us-east-1}
+          bucket: ${AWS_S3_BUCKET_NAME:your-ticket-bucket-name}
+
+server:
+  port: 8888
+
+logging:
+  level:
+    org.springframework.cloud.config: DEBUG

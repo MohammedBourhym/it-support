@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Resolved</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #007bff; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background-color: #f9f9f9; }
+        .ticket-info { background-color: white; padding: 15px; border-left: 4px solid #007bff; margin: 15px 0; }
+        .button { background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+        .footer { text-align: center; padding: 20px; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Ticket Resolved</h1>
+        </div>
+        <div class="content">
+            <h2>Ticket #<span th:text="${ticketId}">123</span> has been resolved</h2>
+            <div class="ticket-info">
+                <p><strong>Title:</strong> <span th:text="${ticketTitle}">Sample Ticket</span></p>
+                <p><strong>Resolved By:</strong> <span th:text="${resolvedBy}">Support Agent</span></p>
+                <p><strong>Resolution:</strong> <span th:text="${resolution}">Issue has been fixed</span></p>
+            </div>
+            <p>Great news! Your support ticket has been successfully resolved.</p>
+            <p>If you're satisfied with the solution, no further action is required. If you need additional help, please feel free to reach out.</p>
+            <p style="text-align: center;">
+                <a th:href="${ticketUrl}" href="#" class="button">View Resolution Details</a>
+            </p>
+        </div>
+        <div class="footer">
+            <p>© 2025 IT Access. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

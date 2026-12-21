@@ -1,0 +1,30 @@
+<div class="min-h-screen relative">
+  <!-- Sidebar -->
+  <app-sidebar 
+    [isMobileMenuOpen]="isMobileMenuOpen"
+    (sidebarClosed)="onMobileMenuToggle()">
+  </app-sidebar>
+
+  <!-- Mobile Backdrop (subtle) -->
+  @if (isMobileMenuOpen) {
+    <div 
+      class="lg:hidden fixed inset-0 bg-black/20 z-40 transition-opacity duration-300"
+      (click)="onMobileMenuToggle()"
+    ></div>
+  }
+
+  <div class="min-h-screen lg:ml-16">
+    <!-- Header -->
+    <app-header (mobileMenuToggled)="onMobileMenuToggle()"></app-header>
+    
+    <!-- Main Content -->
+    <main class="pt-16 bg-white">
+      <div class="p-6">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+
+  <!-- Global Notifications -->
+  <app-notifications></app-notifications>
+</div>

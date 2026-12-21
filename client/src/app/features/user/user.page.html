@@ -1,0 +1,223 @@
+<div class="min-h-screen ">
+  <!-- Header Section -->
+  <div >
+    <div class="px-6 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">User Management</h1>
+          <p class="text-gray-600 mt-1">Manage customers and support agents</p>
+        </div>
+
+        <!-- Add New Button -->
+        <button (click)="openCreateForm()"
+          class="inline-flex items-center px-4 py-2 border-2   rounded-lg hover:bg-orange-600 transition-colors duration-200 ">
+          <ng-icon name="matPersonAddOutline" class="mr-2" size="20"></ng-icon>
+          Add {{ activeTab() === 'agents' ? 'Agent' : activeTab() === 'companies' ? 'Company' : 'Customer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="bg-white   ">
+    <div class="px-6">
+      <nav class="flex space-x-8">
+        <button (click)="switchTab('customers')"
+          [class]="activeTab() === 'customers' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+          class="py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 flex items-center">
+          Customers
+        </button>
+
+        <button (click)="switchTab('agents')"
+          [class]="activeTab() === 'agents' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+          class="py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 flex items-center">
+          Agents
+        </button>
+
+        <button (click)="switchTab('companies')"
+          [class]="activeTab() === 'companies' ? 'border-orange-500 text-orange-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+          class="py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 flex items-center">
+          Companies
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+   @if(activeTab()!=='companies'){
+  <div  >
+    <div class="px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <!-- Search Bar -->
+        <div class="relative flex-1 max-w-md">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <ng-icon name="matSearchOutline" class="text-gray-400" size="20"></ng-icon>
+          </div>
+          <input type="text" [value]="searchTerm()" (input)="onSearch($event)" placeholder="Search by name or email..."
+            class="block w-full pl-10 pr-3 py-2 border  rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-sm">
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <!-- Status Filter -->
+          <div class="flex items-center space-x-2">
+            <ng-icon name="matFilterListOutline" class="text-gray-400" size="20"></ng-icon>
+            <select [value]="statusFilter()" (change)="onStatusFilter($event)"
+              class="border   rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+
+          <!-- Records per page -->
+          <div class="flex items-center space-x-2">
+            <span class="text-sm text-gray-700">Show:</span>
+            <select [value]="itemsPerPage()" (change)="onItemsPerPageChange($event)"
+              class="border    rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+
+          <!-- Refresh Button -->
+          <button (click)="refreshData()" [disabled]="isLoading()"
+            class="p-2 text-gray-400 hover:text-gray-600 transition-colors duration-200">
+            <ng-icon name="matRefreshOutline" size="20" [class.animate-spin]="isLoading()"></ng-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Dynamic Component Content -->
+  <div class="flex-1">
+    @switch (activeTab()) {
+    @case ('customers') {
+    <app-customers [searchTerm]="searchTerm()" [statusFilter]="statusFilter()" [currentPage]="currentPage()"
+      [itemsPerPage]="itemsPerPage()" (userSelected)="onUserSelected($event)" (pageChange)="goToPage($event)"
+      class="fade-in">
+    </app-customers>
+    }
+    @case ('agents') {
+    <app-agents [searchTerm]="searchTerm()" [statusFilter]="statusFilter()" [currentPage]="currentPage()"
+      [itemsPerPage]="itemsPerPage()" (userSelected)="onUserSelected($event)" (pageChange)="goToPage($event)" class="fade-in">
+    </app-agents>
+    }
+    @case ('companies') {
+    <app-companies [searchTerm]="searchTerm()" [statusFilter]="statusFilter()" [currentPage]="currentPage()"
+      [itemsPerPage]="itemsPerPage()" (userSelected)="onUserSelected($event)" (pageChange)="goToPage($event)" class="fade-in">
+    </app-companies>
+    }
+    }
+  </div>
+
+  <!-- Pagination -->
+  @if (totalPages() > 1) {
+  <div class="bg-white border-t px-6">
+    <div class="py-4">
+      <div class="flex items-center justify-between">
+        <!-- Results Info -->
+        <div class="text-sm text-gray-700">
+          Showing {{ (currentPage() - 1) * itemsPerPage() + 1 }} to {{ Math.min(currentPage() * itemsPerPage(),
+          totalItems()) }} of {{ totalItems() }} results
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="flex items-center space-x-2">
+          <!-- Previous Button -->
+          <button (click)="previousPage()" [disabled]="currentPage() === 1"
+            [class]="currentPage() === 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'"
+            class="p-2 text-gray-400 transition-colors duration-200 rounded-lg">
+            <ng-icon name="matChevronLeftOutline" size="20"></ng-icon>
+          </button>
+
+          <!-- Page Numbers -->
+          @for (page of pageNumbers(); track page) {
+          @if (page === currentPage() ||
+          page === 1 ||
+          page === totalPages() ||
+          (page >= currentPage() - 1 && page <= currentPage() + 1)) { <button (click)="goToPage(page)"
+            [class]="page === currentPage() ? 'bg-orange-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+            class="px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200">
+            {{ page }}
+            </button>
+            } @else if (page === currentPage() - 2 || page === currentPage() + 2) {
+            <span class="px-2 py-2 text-gray-400">...</span>
+            }
+            }
+
+            <!-- Next Button -->
+            <button (click)="nextPage()" [disabled]="currentPage() === totalPages()"
+              [class]="currentPage() === totalPages() ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'"
+              class="p-2 text-gray-400 transition-colors duration-200 rounded-lg">
+              <ng-icon name="matChevronRightOutline" size="20"></ng-icon>
+            </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>
+
+
+@if (showCreateForm()) {
+<div
+  class="fixed inset-0 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center backdrop-blur-sm" (click)="closeCreateForm()">
+  <div
+    class="relative bg-white/95  rounded-xl shadow-2xl max-w-3xl w-full mx-4  overflow-y-auto border border-white/20"  (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="bg-white/90 backdrop-blur-sm px-6 py-4 border-b border-gray-200/50 rounded-t-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-gray-900">
+          Create New {{ activeTab() === 'agents' ? 'Agent' : activeTab() === 'companies' ? 'Company' : 'Customer' }}
+        </h3>
+        <button (click)="closeCreateForm()"
+          class="text-gray-400 hover:text-gray-600 transition-colors duration-200 p-1 rounded-lg hover:bg-gray-100/50">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <!-- Modal Body -->
+    <div class="px-6 py-4">
+      @switch (activeTab()) {
+      @case ('customers') {
+      <app-customer-form (close)="closeCreateForm()" (customerCreated)="onFormSubmit()">
+      </app-customer-form>
+      }
+      @case ('agents') {
+      <app-agent-form (close)="closeCreateForm()" (agentCreated)="onFormSubmit()">
+      </app-agent-form>
+      }
+      @case ('companies') {
+      <app-company-form (close)="closeCreateForm()" (companyCreated)="onFormSubmit()">
+      </app-company-form>
+      }
+      }
+    </div>
+  </div>
+</div>
+}
+
+
+@if (isDialogOpen()) {
+  <app-dialog 
+    [isVisible]="isDialogOpen()"
+    [title]="dialogConfig().title || 'User Details'"
+    [width]="dialogConfig().width || '1200px'"
+    [maxWidth]="dialogConfig().maxWidth || '120vw'"
+    [disableClose]="dialogConfig().disableClose || false"
+    (closed)="onDialogClosed()">
+    
+    <app-user-details 
+      [userId]="dialogData()?.userId || ''"
+      [mode]="dialogData()?.mode || 'view'"
+      (userUpdated)="onUserUpdated($event)"
+      (closed)="onDialogClosed()">
+    </app-user-details>
+  </app-dialog>
+}

@@ -1,0 +1,63 @@
+<div class="max-w-3xl mx-auto p-6">
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h1 class="text-2xl font-semibold">Notifications</h1>
+            <p class="text-sm text-gray-600">Manage how you receive notifications</p>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-lg p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="font-medium">Email notifications</div>
+                <div class="text-sm text-gray-500">Receive important updates by email</div>
+            </div>
+                    <label class="inline-flex items-center">
+                        <input type="checkbox" class="hidden" [formControl]="emailControl">
+                    <div (click)="toggle('email')" [class.bg-blue-600]="form.value.email" class="w-11 h-6 rounded-full transition-colors bg-gray-200 relative cursor-pointer">
+                        <div [class.translate-x-5]="form.value.email" class="w-5 h-5 bg-white rounded-full shadow absolute top-0.5 left-0.5 transform transition-transform"></div>
+                    </div>
+                </label>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="font-medium">SMS notifications</div>
+                <div class="text-sm text-gray-500">Receive short messages on your phone</div>
+            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" class="hidden" [formControl]="smsControl">
+                        <div (click)="toggle('sms')" [class.bg-blue-600]="form.value.sms" class="w-11 h-6 rounded-full transition-colors bg-gray-200 relative cursor-pointer">
+                            <div [class.translate-x-5]="form.value.sms" class="w-5 h-5 bg-white rounded-full shadow absolute top-0.5 left-0.5 transform transition-transform"></div>
+                        </div>
+                    </label>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="font-medium">Push notifications</div>
+                <div class="text-sm text-gray-500">Receive real-time alerts in the browser</div>
+            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" class="hidden" [formControl]="pushControl">
+                        <div (click)="toggle('push')" [class.bg-blue-600]="form.value.push" class="w-11 h-6 rounded-full transition-colors bg-gray-200 relative cursor-pointer">
+                            <div [class.translate-x-5]="form.value.push" class="w-5 h-5 bg-white rounded-full shadow absolute top-0.5 left-0.5 transform transition-transform"></div>
+                        </div>
+                    </label>
+        </div>
+
+        <div class="flex items-center justify-between">
+            <div>
+                <div class="font-medium">Mentions & replies</div>
+                <div class="text-sm text-gray-500">Get notified when someone mentions you</div>
+            </div>
+                            <label class="inline-flex items-center">
+                                <input type="checkbox" class="hidden" [formControl]="mentionsControl">
+                        <div (click)="toggle('mentions')" [class.bg-blue-600]="form.value.mentions" class="w-11 h-6 rounded-full transition-colors bg-gray-200 relative cursor-pointer">
+                            <div [class.translate-x-5]="form.value.mentions" class="w-5 h-5 bg-white rounded-full shadow absolute top-0.5 left-0.5 transform transition-transform"></div>
+                        </div>
+                    </label>
+        </div>
+
+    </div>
+</div>

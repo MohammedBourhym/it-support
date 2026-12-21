@@ -1,0 +1,117 @@
+<header class="bg-white/95 backdrop-blur-sm  border-b border-gray-200/50 fixed top-0 left-0 right-0 z-40 lg:left-16">
+  <div class="flex items-center justify-between px-4 py-3">
+    <!-- Left side: Logo -->
+    <div class="flex items-center space-x-4">
+      <!-- Logo -->
+      <div class="flex items-center">
+        <img src="logo.png" alt="IT Access logo" class="h-8 w-auto">
+      </div>
+    </div>
+
+    <!-- Center: Breadcrumb Navigation -->
+    <!-- <div class="hidden md:flex items-center space-x-2 text-sm">
+      @for (breadcrumb of breadcrumbs; track breadcrumb.label; let isLast = $last) {
+      @if (!isLast && breadcrumb.route) {
+      <a [routerLink]="breadcrumb.route" class="text-gray-600 hover:text-gray-900 transition-colors duration-200">
+        {{ breadcrumb.label }}
+      </a>
+      <ng-icon name="matChevronRightOutline" class="text-gray-400 text-sm"></ng-icon>
+      } @else {
+      <span class="text-gray-900 font-medium">{{ breadcrumb.label }}</span>
+      }
+      }
+    </div> -->
+
+    <!-- Right side: Mobile Menu Toggle + Notifications + Profile -->
+    <div class="flex items-center space-x-4">
+      <!-- Mobile menu button - visible only on small screens -->
+      <button (click)="onMobileMenuToggle()"
+        class="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors duration-200"
+        aria-label="Toggle navigation menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+
+
+      <!-- Profile Dropdown -->
+    
+      
+      @if (currentUser) {
+      <div class="relative">
+        <button (click)="toggleProfileDropdown()"
+          class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200">
+          <!-- User Avatar -->
+          <div class="w-8 h-8 rounded-full overflow-hidden bg-blue-600 flex items-center justify-center">
+            @if (currentUser.avatar) {
+            <img [src]="currentUser.avatar" [alt]="currentUser.fullName" class="w-full h-full object-cover">
+            } @else {
+            <span class="text-white text-sm font-medium">{{ getUserInitials(currentUser.fullName) }}</span>
+            }
+          </div>
+          <!-- Dropdown Arrow -->
+          <ng-icon name="matKeyboardArrowDownOutline" class="text-gray-500"></ng-icon>
+        </button>
+
+        <!-- Dropdown Menu -->
+        @if (isProfileDropdownOpen) {
+        <div
+          class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50 animate-fadeIn">
+          <!-- User Info Section -->
+          <div class="p-4 border-b border-gray-200">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-blue-600 flex items-center justify-center">
+                @if (currentUser.avatar) {
+                <img [src]="currentUser.avatar" [alt]="currentUser.fullName" class="w-full h-full object-cover">
+                } @else {
+                <span class="text-white font-medium">{{ getUserInitials(currentUser.fullName) }}</span>
+                }
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between items-center">
+                  <p class="text-sm font-medium text-gray-900 truncate">{{ currentUser.fullName }}</p><span
+                    [class]="getRoleColor(currentUser.role)"
+                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full mt-1">
+                    {{ currentUser.role | titlecase }}
+                  </span>
+                </div>
+                <p class="text-sm text-gray-500 truncate">{{ currentUser.email }}</p>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Menu Items -->
+          <div class="py-2">
+            <button (click)="navigateToProfile()"
+              class="w-full flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200">
+              <ng-icon name="matPersonOutline" class="mr-3 text-gray-500"></ng-icon>
+              View Profile
+            </button>
+            <button (click)="navigateToSettings()"
+              class="w-full flex items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200">
+              <ng-icon name="matSettingsOutline" class="mr-3 text-gray-500"></ng-icon>
+              Settings
+            </button>
+          </div>
+
+          <!-- Logout Section -->
+          <div class="border-t border-gray-200 py-2">
+            <button (click)="logout()"
+              class="w-full flex items-center px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors duration-200">
+              <ng-icon name="matLogoutOutline" class="mr-3"></ng-icon>
+              Sign Out
+            </button>
+          </div>
+        </div>
+        }
+
+        <!-- Backdrop to close dropdown -->
+        @if (isProfileDropdownOpen) {
+        <div class="fixed inset-0 z-40" (click)="closeProfileDropdown()"></div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+</header>

@@ -1,0 +1,16 @@
+### 1. Create a ticket first
+POST http://localhost:4001/api/v1/tickets
+Content-Type: application/json
+
+{
+  "title": "Login Issue",
+  "description": "Cannot login to the system",
+  "customerId": "550e8400-e29b-41d4-a716-446655440000",
+  "priority": "HIGH"
+}
+
+### 2. Get all tickets
+GET http://localhost:4001/api/v1/tickets
+
+### 3. Get ticket by ID (use ID from create response)
+GET http://localhost:4001/api/v1/tickets/{ticket-id}

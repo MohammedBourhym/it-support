@@ -1,0 +1,29 @@
+<div class="mb-8">
+    <h1 class="text-heading text-gray-900 mb-2">
+        Settings
+    </h1>
+    <p class="text-gray-600 text-caption">
+        Manage your account settings and preferences
+    </p>
+</div>
+
+<!-- Tabs Navigation -->
+<div class="border-b border-gray-200">
+  <nav class="flex space-x-8" aria-label="Settings navigation">
+    @for (tab of tabs; track tab) {
+      <button
+        class="relative px-4 py-3 text-sm font-medium transition-all duration-200 border-b-2"
+        [class.text-blue-600]="activeTab() === tab"
+        [class.border-blue-600]="activeTab() === tab"
+        [class.text-gray-500]="activeTab() !== tab"
+        [class.border-transparent]="activeTab() !== tab"
+        (click)="switchTab(tab)"
+      >
+        {{ tab }}
+      </button>
+    }
+  </nav>
+</div>
+
+<!-- Dynamically Render Active Component -->
+<ng-container *ngComponentOutlet="activeComponent()" />

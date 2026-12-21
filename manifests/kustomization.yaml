@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ticket-app
+
+resources:
+- namespace.yaml
+- secrets.yaml
+- config-server.yaml
+- user-service.yaml
+- chat-service.yaml
+- ticket-service.yaml
+- ingress.yaml
+
+# Common labels for all resources
+commonLabels:
+  app.kubernetes.io/part-of: ticket-system
+
+# Images - will be updated by CI/CD
+images:
+- name: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ticket/config-server
+  newTag: latest
+- name: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ticket/user-service
+  newTag: latest
+- name: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ticket/ticket-service
+  newTag: latest
+- name: <AWS_ACCOUNT_ID>.dkr.ecr.<REGION>.amazonaws.com/ticket/chat-service
+  newTag: latest

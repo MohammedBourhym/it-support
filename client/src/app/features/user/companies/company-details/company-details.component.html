@@ -1,0 +1,202 @@
+<!-- Company Details Content -->
+<div class="p-6">
+  
+  @if (isEditing()) {
+    <!-- Edit Mode -->
+    <form (ngSubmit)="saveCompany()" class="space-y-6">
+      <div class="flex space-x-6">
+        <!-- Logo Section -->
+        <div class="flex-1">
+          <div class="text-center">
+            <!-- Current Logo Preview -->
+            @if (editForm().logo) {
+              <div class="flex justify-center mb-4">
+                <img [src]="editForm().logo" [alt]="editForm().name + ' logo'" 
+                     class="h-32 w-32 object-contain rounded-lg border border-gray-200">
+              </div>
+            }
+            
+            <!-- Logo URL Input -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Logo URL</label>
+              <input type="url" [value]="editForm().logo" (input)="updateFormField('logo', $event)"
+                class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="https://example.com/logo.png">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Company Details Form -->
+        <div class="flex-2 space-y-4">
+          <!-- Company Name -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Company Name *</label>
+            <input type="text" [value]="editForm().name" (input)="updateFormField('name', $event)"
+              class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Company name" required>
+          </div>
+          
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+            <input type="email" [value]="editForm().email" (input)="updateFormField('email', $event)"
+              class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="contact@company.com" required>
+          </div>
+          
+          <!-- Phone and Website -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+              <input type="tel" [value]="editForm().phone" (input)="updateFormField('phone', $event)"
+                class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="+1 (555) 123-4567">
+            </div>
+            
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Website</label>
+              <input type="url" [value]="editForm().website" (input)="updateFormField('website', $event)"
+                class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                placeholder="https://company.com">
+            </div>
+          </div>
+          
+          <!-- Location -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+            <input type="text" [value]="editForm().location" (input)="updateFormField('location', $event)"
+              class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="City, Country">
+          </div>
+        </div>
+      </div>
+      
+      <!-- Action Buttons -->
+      <div class="flex justify-end space-x-3 pt-4 border-t">
+        <button type="button" (click)="cancelEdit()"
+          class="px-4 py-2 text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="isSaving()"
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+          @if (isSaving()) {
+            Saving...
+          } @else {
+            Save Changes
+          }
+        </button>
+      </div>
+    </form>
+
+  } @else {
+    <!-- View Mode -->
+    <div class="space-y-6">
+      <div class="flex space-x-6">
+        <!-- Logo Section -->
+        <div class="flex-1">
+          <div class="text-center">
+            @if (company().logo) {
+              <div class="flex justify-center mb-4">
+                <img [src]="company().logo" [alt]="company().name + ' logo'" 
+                     class="h-32 w-32 object-contain rounded-lg border border-gray-200">
+              </div>
+            } @else {
+              <div class="flex justify-center mb-4">
+                <div class="h-32 w-32 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                  <span class="text-gray-400 text-lg font-bold">
+                    {{ getCompanyInitials(company().name) }}
+                  </span>
+                </div>
+              </div>
+            }
+            
+            <h2 class="text-xl font-semibold text-gray-900">{{ company().name }}</h2>
+          </div>
+        </div>
+        
+        <!-- Company Details -->
+        <div class="flex-2 space-y-4">
+          <!-- Email -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg">{{ company().email }}</p>
+          </div>
+
+          <!-- Phone and Website -->
+          <div class="grid grid-cols-2 gap-4">
+            @if (company().phone) {
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Phone</label>
+                <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg">{{ company().phone }}</p>
+              </div>
+            } @else {
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Phone</label>
+                <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-500">Not provided</p>
+              </div>
+            }
+
+            @if (company().website) {
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Website</label>
+                <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                  <a [href]="company().website" target="_blank" 
+                     class="text-blue-600 hover:text-blue-800 hover:underline">
+                    {{ company().website }}
+                  </a>
+                </p>
+              </div>
+            } @else {
+              <div>
+                <label class="block text-sm font-medium text-gray-700">Website</label>
+                <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-500">Not provided</p>
+              </div>
+            }
+          </div>
+
+          <!-- Location -->
+          @if (company().location) {
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Location</label>
+              <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg">{{ company().location }}</p>
+            </div>
+          } @else {
+            <div>
+              <label class="block text-sm font-medium text-gray-700">Location</label>
+              <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-gray-500">Not provided</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Company Metadata -->
+      <div class="grid grid-cols-2 gap-4 pt-4 ">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Company ID</label>
+          <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono">{{ company().id }}</p>
+        </div>
+
+        @if (company().createdAt) {
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Created</label>
+            <p class="mt-1 p-3 bg-gray-50 border border-gray-200 rounded-lg">{{ company().createdAt | date:'medium' }}</p>
+          </div>
+        }
+      </div>
+      
+      <!-- Action Buttons -->
+      <div class="flex justify-end pt-6 border-t space-x-1">
+        <button (click)="deleteCompany()" 
+          class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+          Delete 
+        </button>
+
+        <button (click)="startEdit()" 
+          class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+          Edit 
+        </button>
+      </div>
+    </div>
+  }
+
+</div>

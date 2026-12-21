@@ -1,0 +1,240 @@
+### User Service API Testing
+### Base URL
+@baseUrl = http://localhost:4000/api/v1
+
+###
+### 1. Get All Users
+GET {{baseUrl}}/users
+Content-Type: application/json
+
+###
+### 2. Get User by ID (Replace with actual UUID after creating a user)
+GET {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+
+###
+### 3. Get User by Email
+GET {{baseUrl}}/users/email/john.admin@example.com
+Content-Type: application/json
+
+###
+### 4. Get Users by Role - Admins
+GET {{baseUrl}}/users/role/admin
+Content-Type: application/json
+
+###
+### 5. Get Users by Role - Agents
+GET {{baseUrl}}/users/role/agent
+Content-Type: application/json
+
+###
+### 6. Get Users by Role - Customers
+GET {{baseUrl}}/users/role/customer
+Content-Type: application/json
+
+###
+### 7. Create Admin
+POST {{baseUrl}}/users/admin
+Content-Type: application/json
+
+{
+  "fullName": "John Admin",
+  "email": "john.admin@example.com",
+  "password": "admin123",
+  "phone": "+1234567890",
+  "avatar": "https://example.com/avatars/john.jpg"
+}
+
+###
+### 8. Create Agent
+POST {{baseUrl}}/users/agent
+Content-Type: application/json
+
+{
+  "fullName": "Jane Agent",
+  "email": "jane.agent@example.com",
+  "password": "agent123",
+  "phone": "+1234567891",
+  "avatar": "https://example.com/avatars/jane.jpg"
+}
+
+###
+### 9. Create Customer
+POST {{baseUrl}}/users/customer
+Content-Type: application/json
+
+{
+  "fullName": "Bob Customer",
+  "email": "bob.customer@example.com",
+  "password": "customer123",
+  "phone": "+1234567892",
+  "avatar": "https://example.com/avatars/bob.jpg"
+}
+
+###
+### 10. Update User (Replace with actual UUID)
+PUT {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+
+{
+  "fullName": "John Admin Updated",
+  "email": "john.admin.updated@example.com",
+  "phone": "+1234567899",
+  "avatar": "https://example.com/avatars/john-updated.jpg"
+}
+
+###
+### 11. Toggle User Status (Replace with actual UUID)
+PATCH {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000/toggle-status
+Content-Type: application/json
+
+###
+### 12. Delete User (Replace with actual UUID)
+DELETE {{baseUrl}}/users/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+
+###
+### 13. Get All Customers (DTO)
+GET {{baseUrl}}/users/customers
+Content-Type: application/json
+
+###
+### 14. Get All Agents (DTO)
+GET {{baseUrl}}/users/agents
+Content-Type: application/json
+
+###
+### 15. Check if Email Exists
+GET {{baseUrl}}/users/exists/email/john.admin@example.com
+Content-Type: application/json
+
+###
+### 16. Get User Count Statistics
+GET {{baseUrl}}/users/stats/count
+Content-Type: application/json
+
+###
+### 17. Get Active User Count Statistics
+GET {{baseUrl}}/users/stats/active-count
+Content-Type: application/json
+
+
+### Testing Workflow for User Service
+### Follow this sequence for complete testing
+
+###
+### Step 1: Check if service is running
+GET http://localhost:4000/api/v1/users
+Content-Type: application/json
+
+###
+### Step 2: Create an Admin user
+POST http://localhost:4000/api/v1/users/admin
+Content-Type: application/json
+
+{
+  "fullName": "System Administrator",
+  "email": "admin@ticketing.com",
+  "password": "admin123!",
+  "phone": "+1-555-0001",
+  "avatar": "https://via.placeholder.com/150/007bff/ffffff?text=Admin"
+}
+
+###
+### Step 3: Create an Agent user
+POST http://localhost:4000/api/v1/users/agent
+Content-Type: application/json
+
+{
+  "fullName": "Support Agent",
+  "email": "agent@ticketing.com",
+  "password": "agent123!",
+  "phone": "+1-555-0002",
+  "avatar": "https://via.placeholder.com/150/28a745/ffffff?text=Agent"
+}
+
+###
+### Step 4: Create a Customer user
+POST http://localhost:4000/api/v1/users/customer
+Content-Type: application/json
+
+{
+  "fullName": "Customer User",
+  "email": "customer@company.com",
+  "password": "customer123!",
+  "phone": "+1-555-0003",
+  "avatar": "https://via.placeholder.com/150/ffc107/000000?text=Customer"
+}
+
+###
+### Step 5: Get all users to see created users
+GET http://localhost:4000/api/v1/users
+Content-Type: application/json
+
+###
+### Step 6: Get users by role
+GET http://localhost:4000/api/v1/users/role/admin
+Content-Type: application/json
+
+###
+GET http://localhost:4000/api/v1/users/role/agent
+Content-Type: application/json
+
+###
+GET http://localhost:4000/api/v1/users/role/customer
+Content-Type: application/json
+
+###
+### Step 7: Get formatted DTOs
+GET http://localhost:4000/api/v1/users/customers
+Content-Type: application/json
+
+###
+GET http://localhost:4000/api/v1/users/agents
+Content-Type: application/json
+
+###
+### Step 8: Test email existence check
+GET http://localhost:4000/api/v1/users/exists/email/admin@ticketing.com
+Content-Type: application/json
+
+###
+GET http://localhost:4000/api/v1/users/exists/email/nonexistent@test.com
+Content-Type: application/json
+
+###
+### Step 9: Get statistics
+GET http://localhost:4000/api/v1/users/stats/count
+Content-Type: application/json
+
+###
+GET http://localhost:4000/api/v1/users/stats/active-count
+Content-Type: application/json
+
+###
+### Step 10: Test user lookup by email
+GET http://localhost:4000/api/v1/users/email/admin@ticketing.com
+Content-Type: application/json
+
+###
+### Note: For update, toggle status, and delete operations,
+### copy the UUID from the response of Step 5 and use it in the following requests:
+
+### Example Update (replace UUID):
+# PUT http://localhost:4000/api/v1/users/{USER_UUID_HERE}
+# Content-Type: application/json
+#
+# {
+#   "fullName": "Updated Admin Name",
+#   "email": "updated.admin@ticketing.com",
+#   "phone": "+1-555-9999",
+#   "avatar": "https://via.placeholder.com/150/dc3545/ffffff?text=Updated"
+# }
+
+### Example Toggle Status (replace UUID):
+# PATCH http://localhost:4000/api/v1/users/{USER_UUID_HERE}/toggle-status
+# Content-Type: application/json
+
+### Example Delete (replace UUID):
+# DELETE http://localhost:4000/api/v1/users/{USER_UUID_HERE}
+# Content-Type: application/json

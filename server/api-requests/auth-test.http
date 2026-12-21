@@ -1,0 +1,79 @@
+### User Service Authentication Tests
+
+### 1. Create an Admin first
+POST http://localhost:4000/api/users/admin
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Admin",
+  "email": "admin@test.com",
+  "password": "<password>",
+  "phoneNumber": "+1234567890"
+}
+
+### 2. Login with Admin credentials
+POST http://localhost:4000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "<password>"
+}
+### 3. Create an Agent 
+POST http://localhost:4000/api/users/agent
+Content-Type: application/json
+
+{
+  "firstName": "Jane",
+  "lastName": "Agent",
+  "email": "agent@test.com",
+  "password": "<password>",
+  "phoneNumber": "+1234567891",
+  "skills": ["Java", "Spring Boot"],
+  "experience": "3 years"
+}
+
+### 4. Login with Agent credentials
+POST http://localhost:4000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "agent@test.com",
+  "password": "<password>"
+}
+
+### 5. Create a Customer
+POST http://localhost:4000/api/users/customer
+Content-Type: application/json
+
+{
+  "firstName": "Bob",
+  "lastName": "Customer", 
+  "email": "customer@test.com",
+  "password": "<password>",
+  "phoneNumber": "+1234567892",
+  "company": "Test Company"
+}
+
+### 6. Login with Customer credentials
+POST http://localhost:4000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@test.com",
+  "password": "<password>"
+}
+
+### 7. Test protected endpoint (Get all users - should need authentication)
+GET http://localhost:4000/api/users
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### 8. Test with invalid credentials
+POST http://localhost:4000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "invalid@test.com",
+  "password": "wrongpassword"
+}

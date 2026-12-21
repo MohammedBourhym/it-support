@@ -1,0 +1,201 @@
+<div class="bg-white">
+  <div class="px-6 py-4">
+    @if (isLoading()) {
+    <div class="flex justify-center items-center py-12">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <span class="ml-2 text-gray-600">Loading...</span>
+    </div>
+    } @else {
+    <div class="overflow-x-auto rounded-md">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="px-6 py-3 text-left">
+              <input type="checkbox" [checked]="areAllCurrentPageSelected()" (change)="toggleSelectAll()"
+                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+            </th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Website</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="bg-white divide-y divide-gray-200">
+          @for (company of paginatedCompanies(); track company.id) {
+          <tr (click)="viewCompany(company.id)" class="cursor-pointer hover:bg-gray-100"
+            [class]="isCompanySelected(company.id) ? 'bg-blue-50 table-row transition-colors duration-150' : 'table-row transition-colors duration-150'">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <input type="checkbox" [checked]="isCompanySelected(company.id)"
+                (change)="toggleCompanySelection(company.id)" (click)="$event.stopPropagation()"
+                class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <div class="flex-shrink-0 h-10 w-10">
+                  @if (company.logo) {
+                  <img class="h-10 w-10 rounded-full object-cover" [src]="company.logo" [alt]="company.name">
+                  } @else {
+                  <div class="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
+                    <span class="text-white font-medium text-sm">{{ getCompanyInitials(company.name) }}</span>
+                  </div>
+                  }
+                </div>
+                <div class="ml-4">
+                  @if (isEditing(company.id)) {
+                  <input type="text" [value]="editForm().name" (input)="updateEditForm('name', $event)"
+                    class="text-sm font-medium text-gray-900 border border-gray-300 rounded px-2 py-1 w-full"
+                    placeholder="Company Name">
+                  } @else {
+                  <div class="text-sm font-medium text-gray-900">{{ company.name }}</div>
+                  }
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              @if (isEditing(company.id)) {
+              <input type="email" [value]="editForm().email" (input)="updateEditForm('email', $event)"
+                class="text-sm text-gray-900 border border-gray-300 rounded px-2 py-1 w-full" placeholder="Email">
+              } @else {
+              <div class="text-sm text-gray-900">{{ company.email }}</div>
+              }
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              @if (isEditing(company.id)) {
+              <input type="tel" [value]="editForm().phone || ''" (input)="updateEditForm('phone', $event)"
+                class="text-sm text-gray-500 border border-gray-300 rounded px-2 py-1 w-full" placeholder="Phone">
+              } @else {
+              <div class="text-sm text-gray-500">{{ company.phone || 'N/A' }}</div>
+              }
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              @if (isEditing(company.id)) {
+              <input type="url" [value]="editForm().website || ''" (input)="updateEditForm('website', $event)"
+                class="text-sm text-gray-500 border border-gray-300 rounded px-2 py-1 w-full" placeholder="Website">
+              } @else {
+              @if (company.website) {
+              <a [href]="company.website" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm">
+                {{ company.website }}
+              </a>
+              } @else {
+              <span class="text-sm text-gray-500">N/A</span>
+              }
+              }
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ company.createdAt ? (company.createdAt | date:'MMM d, y') : 'N/A' }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <div class="flex items-center justify-end space-x-2">
+                @if (isEditing(company.id)) {
+                <button (click)="saveEdit(); $event.stopPropagation()"
+                  class="text-green-600 hover:text-green-900 transition-colors duration-200">
+                  <ng-icon name="matSaveOutline" size="18"></ng-icon>
+                </button>
+                <button (click)="cancelEdit(); $event.stopPropagation()"
+                  class="text-gray-600 hover:text-gray-900 transition-colors duration-200">
+                  <ng-icon name="matCloseOutline" size="18"></ng-icon>
+                </button>
+                } @else {
+                <button (click)="viewCompany(company.id); $event.stopPropagation()"
+                  class="text-blue-600 hover:text-blue-900 transition-colors duration-200" title="View Details">
+                  <ng-icon name="matVisibilityOutline" size="18"></ng-icon>
+                </button>
+                <button (click)="startEdit(company); $event.stopPropagation()"
+                  class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                  <ng-icon name="matEditOutline" size="18"></ng-icon>
+                </button>
+                <button (click)="deleteCompany(company); $event.stopPropagation()"
+                  class="text-red-600 hover:text-red-900 transition-colors duration-200">
+                  <ng-icon name="matDeleteOutline" size="18"></ng-icon>
+                </button>
+                }
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (getSelectedCount() > 0) {
+    <div class="bg-blue-50 border-b border-blue-200 rounded-md mt-1">
+      <div class="px-6 py-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-4">
+            <span class="text-sm font-medium text-blue-900">
+              {{ getSelectedCount() }} company{{ getSelectedCount() > 1 ? 's' : '' }} selected
+            </span>
+            <button (click)="clearSelection()"
+              class="text-sm text-blue-600 hover:text-blue-800 transition-colors duration-200">
+              Clear selection
+            </button>
+          </div>
+
+          <div class="flex items-center space-x-2">
+            <button (click)="deleteSelectedCompanies()"
+              class="inline-flex items-center px-3 py-1.5 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition-colors duration-200">
+              <ng-icon name="matDeleteOutline" class="mr-1" size="16"></ng-icon>
+              Delete Selected
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+
+    <!-- Pagination Controls -->
+    <div class="flex items-center justify-between px-4 py-3 border-t border-gray-200 rounded-b-lg">
+      <!-- Results Info -->
+      <div class="text-sm text-gray-700">
+        Showing {{ getStartIndex() }} to {{ getEndIndex() }} of {{ filteredCompanies().length }} results
+      </div>
+
+      <!-- Pagination Controls -->
+      <div class="flex items-center space-x-2">
+        <!-- Previous Button -->
+        <button (click)="previousPage()" [disabled]="currentPageLocal() === 1"
+          [class]="currentPageLocal() === 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'"
+          class="p-2 text-gray-400 transition-colors duration-200 rounded-lg">
+          <ng-icon name="matChevronLeftOutline" size="20"></ng-icon>
+        </button>
+
+        <!-- Page Numbers -->
+        @for (page of getPageNumbers(); track page) {
+        <button (click)="goToPage(page)"
+          [class]="page === currentPageLocal() ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+          class="px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200">
+          {{ page }}
+        </button>
+        }
+
+        <!-- Next Button -->
+        <button (click)="nextPage()" [disabled]="currentPageLocal() === totalPages()"
+          [class]="currentPageLocal() === totalPages() ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-100'"
+          class="p-2 text-gray-400 transition-colors duration-200 rounded-lg">
+          <ng-icon name="matChevronRightOutline" size="20"></ng-icon>
+        </button>
+      </div>
+    </div>
+    }
+
+
+  </div>
+
+  <!-- Company Details Dialog -->
+  @if (showModal() && selectedCompany()) {
+    <app-dialog 
+      [isVisible]="showModal()"
+      [title]="selectedCompany()!.name"
+      (closed)="closeModal()">
+      
+      <app-company-details
+        [company]="selectedCompany()!"
+        (companyUpdated)="closeModal()"
+        (companyDeleted)="closeModal()">
+      </app-company-details>
+    </app-dialog>
+  }
+
+</div>

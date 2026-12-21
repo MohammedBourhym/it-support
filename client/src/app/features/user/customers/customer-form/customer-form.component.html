@@ -1,0 +1,146 @@
+<form (ngSubmit)="onSubmit()" #customerForm="ngForm" class=" rounded-xl p-6">
+
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column - Avatar Section -->
+        <div class="lg:col-span-1">
+            <div class="bg-gray-100 rounded-lg p-4 text-center">
+                <div class="mb-4">
+                    <div class="w-24 h-24 mx-auto bg-gray-200 rounded-full flex items-center justify-center overflow-hidden">
+                        @if (avatarPreview()) {
+                            <img [src]="avatarPreview()" alt="Avatar" class="w-full h-full object-cover">
+                        } @else {
+                            <svg class="w-8 h-8 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                            </svg>
+                        }
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Profile Picture</label>
+                    <input 
+                        type="file" 
+                        #avatarInput
+                        (change)="onAvatarSelected($event)" 
+                        accept="image/*"
+                        class="hidden"
+                        id="avatar-upload">
+                    <button
+                        type="button"
+                        (click)="avatarInput.click()"
+                        class="w-full px-3 py-2 bg-white border border-gray-300 rounded-md hover:bg-gray-50 text-sm text-gray-700">
+                        Choose Avatar
+                    </button>
+                    @if (selectedAvatar()) {
+                        <button
+                            type="button"
+                            (click)="removeAvatar()"
+                            class="mt-2 w-full px-3 py-1 text-xs text-red-600 hover:text-red-700">
+                            Remove Avatar
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Form Fields -->
+        <div class="lg:col-span-2 space-y-4">
+            <!-- Row 1: Name and Email -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+                    <input type="text" [(ngModel)]="formData.fullName" name="fullName" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Enter full name">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+                    <input type="email" [(ngModel)]="formData.email" name="email" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Enter email address">
+                </div>
+            </div>
+
+            <!-- Row 2: Phone and Company -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                    <input type="tel" [(ngModel)]="formData.phone" name="phone"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="Enter phone number">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Company *</label>
+                    <select [(ngModel)]="formData.companyId" name="companyId" required
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white">
+                        <option value="">Select company</option>
+                        @for (company of companies(); track company.id) {
+                            <option [value]="company.id">{{ company.name }}</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Password Section -->
+            <div class="bg-gray-100 rounded-lg p-4">
+                <h4 class="font-medium text-gray-900 mb-3">Password Setup</h4>
+                
+                <!-- Password Options -->
+                <div class="flex space-x-6 mb-3">
+                    <label class="flex items-center cursor-pointer" (click)="setAutoGenerate()">
+                        <input type="radio" [checked]="passwordOptions.autoGenerate" name="passwordOption" 
+                            class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                        <span class="ml-2 text-sm text-gray-700">Auto-generate</span>
+                    </label>
+                    <label class="flex items-center cursor-pointer" (click)="setCustomPassword()">
+                        <input type="radio" [checked]="!passwordOptions.autoGenerate" name="passwordOption" 
+                            class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                        <span class="ml-2 text-sm text-gray-700">Custom password</span>
+                    </label>
+                </div>
+
+                <!-- Password Input -->
+                <div class="flex space-x-2">
+                    <div class="flex-1">
+                        <input [type]="passwordOptions.showPassword ? 'text' : 'password'" 
+                            [(ngModel)]="formData.password" name="password" 
+                            [readonly]="passwordOptions.autoGenerate"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            [class.bg-gray-100]="passwordOptions.autoGenerate"
+                            placeholder="Password">
+                    </div>
+                    <button type="button" (click)="togglePasswordVisibility()"
+                        class="px-3 py-2 border border-gray-300 rounded-md hover:bg-gray-100 text-gray-600">
+                        <ng-icon [name]="passwordOptions.showPassword ? 'matVisibilityOffOutline' : 'matVisibilityOutline'" size="16"></ng-icon>
+                    </button>
+                    @if (passwordOptions.autoGenerate) {
+                        <button type="button" (click)="generatePassword()"
+                            class="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm">
+                            Generate
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="flex justify-end space-x-3 pt-6 border-t border-gray-200 mt-6">
+        <button type="button" (click)="onClose()"
+            class="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors">
+            Cancel
+        </button>
+        <button type="submit" [disabled]="isSubmitting() || !customerForm.valid"
+            class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center">
+            @if (isSubmitting()) {
+                <svg class="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Creating...
+            } @else {
+                Create Customer
+            }
+        </button>
+    </div>
+</form>

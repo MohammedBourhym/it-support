@@ -1,0 +1,160 @@
+version: '3.8'
+
+services:
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092'
+      KAFKA_PROCESS_ROLES: 'broker,controller'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CONTROLLER_QUORUM_VOTERS: '1@kafka:29093'
+      KAFKA_LISTENERS: 'PLAINTEXT://kafka:29092,CONTROLLER://kafka:29093,PLAINTEXT_HOST://0.0.0.0:9092'
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    deploy:
+      resources:
+        limits:
+          memory: 700M
+
+  config-server:
+    build:
+      context: ./services/config-server
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    volumes:
+      - ./services/config:/app/config
+
+  discovery-server:
+    build:
+      context: ./services/discovery-server
+      dockerfile: Dockerfile
+    container_name: discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    depends_on:
+      - config-server
+
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+    container_name: user-service
+    ports:
+      - "4000:4000"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+      SPRING_PROFILE: cloud
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+      # RDS Configuration
+      DB_HOST_USER: ${RDS_USER_HOST}
+      DB_PORT: 5432
+      DB_NAME_USER: ${RDS_USER_DB_NAME:-userdb}
+      DB_USERNAME: ${RDS_DB_USERNAME}
+      DB_PASSWORD: ${RDS_DB_PASSWORD}
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    depends_on:
+      - discovery-server
+      - config-server
+      - kafka
+
+  # ticket-service:
+  #    build:
+  #      context: ./services/ticket-service
+  #      dockerfile: Dockerfile
+  #    container_name: ticket-service
+  #    ports:
+  #      - "4001:4001"
+  #    dns:
+  #      - 8.8.8.8
+  #      - 8.8.4.4
+  #    environment:
+  #      JAVA_OPTS: "-Xms256m -Xmx512m"
+  #      SPRING_PROFILE: cloud
+  #      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+  #      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+  #      AWS_REGION: ${AWS_REGION}
+  #      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+  #      # RDS Configuration
+  #      DB_HOST_TICKET: ${RDS_TICKET_HOST}
+  #      DB_PORT: 5432
+  #      DB_NAME_TICKET: ${RDS_TICKET_DB_NAME:-ticketdb}
+  #      DB_USERNAME: ${RDS_DB_USERNAME}
+  #      DB_PASSWORD: ${RDS_DB_PASSWORD}
+  #    deploy:
+  #      resources:
+  #        limits:
+  #          memory: 600M
+  #    depends_on:
+  #      - discovery-server
+  #      - config-server
+  #      - kafka
+
+  # chat-service:
+  #   build:
+  #     context: ./services/chat-service
+  #     dockerfile: Dockerfile
+  #   container_name: chat-service
+  #   ports:
+  #     - "4003:4003"
+  #   dns:
+  #     - 8.8.8.8
+  #     - 8.8.4.4
+  #   environment:
+  #     JAVA_OPTS: "-Xms256m -Xmx512m"
+  #     SPRING_PROFILE: cloud
+  #     AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+  #     AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+  #     AWS_REGION: ${AWS_REGION}
+  #     AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME}
+  #     # RDS Configuration
+  #     DB_HOST_CHAT: ${RDS_CHAT_HOST}
+  #     DB_PORT: 5432
+  #     DB_NAME_CHAT: ${RDS_CHAT_DB_NAME:-chatdb}
+  #     DB_USERNAME: ${RDS_DB_USERNAME}
+  #     DB_PASSWORD: ${RDS_DB_PASSWORD}
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 600M
+  #   depends_on:
+  #     - discovery-server
+  #     - config-server
+  #     - kafka
+
+# No volumes needed - using RDS
+# No internal network needed - services access external RDS

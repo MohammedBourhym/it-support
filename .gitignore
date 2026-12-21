@@ -1,0 +1,60 @@
+# Security - Never commit these!
+manifests/secrets.yaml
+**/secrets.yaml
+**/secrets.yaml.backup*
+*.tfvars
+!*.tfvars.example
+.env
+.env.*
+!.env.example
+
+# Terraform
+**/.terraform/
+**/.terraform.lock.hcl
+**/terraform.tfstate
+**/terraform.tfstate.backup
+**/terraform.tfstate.*.backup
+**/*.tfvars.json
+**/crash.log
+**/crash.*.log
+**/override.tf
+**/override.tf.json
+**/*_override.tf
+**/*_override.tf.json
+**/.terraformrc
+**/terraform.rc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Outputs and temp files
+outputs.json
+*.log
+*.tmp
+
+# AWS credentials
+.aws/
+
+# Kubernetes secrets
+kubeconfig
+*.kubeconfig
+*-kubeconfig.yaml
+
+# Build artifacts
+**/target/
+**/dist/
+**/build/
+**/node_modules/
+server/services/config-server/config/
+
+# Angular
+client/.angular/
+client/.sass-cache/
+
+# Local tooling
+.github/modernize/

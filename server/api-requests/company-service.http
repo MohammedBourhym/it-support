@@ -1,0 +1,366 @@
+### Company Service API Testing
+### Base URL
+@baseUrl = http://localhost:4000/api/v1
+@authToken = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJib28uYWRtaW5AdGVjaGNvcnAuY29tIiwicm9sZSI6IkFETUlOIiwibmFtZSI6IkJvbyBBZG1pbiIsInVzZXJJZCI6IjY2MGU4NDAwLWUyOWItNDFkNC1hNzE2LTQ0NjY1NTQ0MDAwMCIsImlhdCI6MTc1NDIyMDc0MCwiZXhwIjoxNzU0MzA3MTQwfQ.szWqBtxisyKv3eisF-fI2wEFKibK8KTkO3UoxbL4QDU
+
+###
+### CUSTOMERS WITH COMPANY NAMES
+###
+
+### Get all customers with their company names
+GET {{baseUrl}}/users/customers
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Get all active customers with their company names
+GET {{baseUrl}}/users/customers/active
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Get customers by company ID (replace with actual company UUID)
+GET {{baseUrl}}/users/customers/company/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### COMPANY ENDPOINTS
+###
+
+###
+### 1. Get All Companies
+GET {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 2. Get All Companies (DTO)
+GET {{baseUrl}}/companies/dto
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 3. Get Company by ID (Replace with actual UUID after creating a company)
+GET {{baseUrl}}/companies/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 4. Get Company by Email
+GET {{baseUrl}}/companies/email/techcorp@example.com
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 5. Search Companies by Name
+GET {{baseUrl}}/companies/search?name=Tech
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 6. Create Company - TechCorp
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "TechCorp Solutions",
+  "email": "contact@techcorp.com",
+  "phone": "+1-555-0100",
+  "location": "San Francisco, CA",
+  "description": "Leading technology solutions provider specializing in cloud infrastructure and digital transformation.",
+  "website": "https://www.techcorp.com",
+  "logo": "https://via.placeholder.com/200x100/007bff/ffffff?text=TechCorp"
+}
+
+###
+### 7. Create Company - InnovateInc
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "InnovateInc",
+  "email": "hello@innovateinc.com",
+  "phone": "+1-555-0200",
+  "location": "New York, NY",
+  "description": "Innovative software development company focused on AI and machine learning solutions.",
+  "website": "https://www.innovateinc.com",
+  "logo": "https://via.placeholder.com/200x100/28a745/ffffff?text=InnovateInc"
+}
+
+###
+### 8. Create Company - DataFlow Systems
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "DataFlow Systems",
+  "email": "info@dataflow.com",
+  "phone": "+1-555-0300",
+  "location": "Seattle, WA",
+  "description": "Big data analytics and business intelligence solutions for enterprise clients.",
+  "website": "https://www.dataflow.com",
+  "logo": "https://via.placeholder.com/200x100/ffc107/000000?text=DataFlow"
+}
+
+###
+### 9. Create Company - CloudFirst
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "CloudFirst Technologies",
+  "email": "support@cloudfirst.com",
+  "phone": "+1-555-0400",
+  "location": "Austin, TX",
+  "description": "Cloud-first architecture and DevOps consulting services for modern businesses.",
+  "website": "https://www.cloudfirst.com",
+  "logo": "https://via.placeholder.com/200x100/17a2b8/ffffff?text=CloudFirst"
+}
+
+###
+### 10. Update Company (Replace with actual UUID)
+PUT {{baseUrl}}/companies/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "TechCorp Solutions Updated",
+  "email": "contact@techcorp-updated.com",
+  "phone": "+1-555-0199",
+  "location": "San Francisco, CA - Updated",
+  "description": "Leading technology solutions provider specializing in cloud infrastructure, digital transformation, and AI integration.",
+  "website": "https://www.techcorp-updated.com",
+  "logo": "https://via.placeholder.com/200x100/dc3545/ffffff?text=TechCorpUpdated"
+}
+
+###
+### 11. Delete Company (Replace with actual UUID)
+DELETE {{baseUrl}}/companies/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 12. Check if Email Exists - Existing
+GET {{baseUrl}}/companies/exists/email/contact@techcorp.com
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 13. Check if Email Exists - Non-existing
+GET {{baseUrl}}/companies/exists/email/nonexistent@company.com
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### 14. Get Company Count Statistics
+GET {{baseUrl}}/companies/stats/count
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+###############################################
+### Complete Testing Workflow for Companies
+###############################################
+
+###
+### Step 1: Check if service is running and get initial companies
+GET {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 2: Create TechCorp Company
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "TechCorp Solutions",
+  "email": "contact@techcorp.com",
+  "phone": "+1-555-0100",
+  "location": "San Francisco, CA",
+  "description": "Leading technology solutions provider specializing in cloud infrastructure and digital transformation.",
+  "website": "https://www.techcorp.com",
+  "logo": "https://via.placeholder.com/200x100/007bff/ffffff?text=TechCorp"
+}
+
+###
+### Step 3: Create InnovateInc Company
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "InnovateInc",
+  "email": "hello@innovateinc.com",
+  "phone": "+1-555-0200",
+  "location": "New York, NY",
+  "description": "Innovative software development company focused on AI and machine learning solutions.",
+  "website": "https://www.innovateinc.com",
+  "logo": "https://via.placeholder.com/200x100/28a745/ffffff?text=InnovateInc"
+}
+
+###
+### Step 4: Create DataFlow Company
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "DataFlow Systems",
+  "email": "info@dataflow.com",
+  "phone": "+1-555-0300",
+  "location": "Seattle, WA",
+  "description": "Big data analytics and business intelligence solutions for enterprise clients.",
+  "website": "https://www.dataflow.com",
+  "logo": "https://via.placeholder.com/200x100/ffc107/000000?text=DataFlow"
+}
+
+###
+### Step 5: Get all companies to see created companies
+GET {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 6: Get companies in DTO format
+GET {{baseUrl}}/companies/dto
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 7: Search companies by name
+GET {{baseUrl}}/companies/search?name=Tech
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 8: Search companies by partial name
+GET {{baseUrl}}/companies/search?name=Inc
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 9: Get company by email
+GET {{baseUrl}}/companies/email/contact@techcorp.com
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 10: Check if email exists (should return true)
+GET {{baseUrl}}/companies/exists/email/contact@techcorp.com
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 11: Check if email exists (should return false)
+GET {{baseUrl}}/companies/exists/email/nonexistent@test.com
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 12: Get company statistics
+GET {{baseUrl}}/companies/stats/count
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+###
+### Step 13: Test error handling - Invalid email format
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Invalid Company",
+  "email": "invalid-email",
+  "phone": "+1-555-9999",
+  "location": "Test Location",
+  "description": "This should fail due to invalid email format"
+}
+
+###
+### Step 14: Test error handling - Duplicate email
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Duplicate Email Company",
+  "email": "contact@techcorp.com",
+  "phone": "+1-555-8888",
+  "location": "Test Location",
+  "description": "This should fail due to duplicate email"
+}
+
+###
+### Note: For update, and delete operations,
+### copy the UUID from the response of Step 5 and use it in the following requests:
+
+### Example Update (replace UUID):
+# PUT {{baseUrl}}/companies/{COMPANY_UUID_HERE}
+# Content-Type: application/json
+# Authorization: Bearer {{authToken}}
+#
+# {
+#   "name": "Updated Company Name",
+#   "email": "updated@company.com",
+#   "phone": "+1-555-9999",
+#   "location": "Updated Location",
+#   "description": "Updated description",
+#   "website": "https://www.updated-company.com",
+#   "logo": "https://via.placeholder.com/200x100/dc3545/ffffff?text=Updated"
+# }
+
+### Example Get by ID (replace UUID):
+# GET {{baseUrl}}/companies/{COMPANY_UUID_HERE}
+# Content-Type: application/json
+# Authorization: Bearer {{authToken}}
+
+### Example Delete (replace UUID):
+# DELETE {{baseUrl}}/companies/{COMPANY_UUID_HERE}
+# Content-Type: application/json
+# Authorization: Bearer {{authToken}}
+
+###
+### Additional Test Cases
+###
+
+### Test 1: Create company with minimal data
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Minimal Company",
+  "email": "minimal@company.com"
+}
+
+### Test 2: Create company with all optional fields
+POST {{baseUrl}}/companies
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Complete Company",
+  "email": "complete@company.com",
+  "phone": "+1-555-7777",
+  "location": "Complete Location, ST",
+  "description": "A company with all fields filled out for testing purposes.",
+  "website": "https://www.complete-company.com",
+  "logo": "https://via.placeholder.com/200x100/6f42c1/ffffff?text=Complete"
+}
+
+### Test 3: Search with empty results
+GET {{baseUrl}}/companies/search?name=NonExistentCompany
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+### Test 4: Get non-existent company by email
+GET {{baseUrl}}/companies/email/doesnotexist@nowhere.com
+Content-Type: application/json
+Authorization: Bearer {{authToken}}

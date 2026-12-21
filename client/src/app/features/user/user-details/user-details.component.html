@@ -1,0 +1,242 @@
+<div class="max-w-4xl mx-auto  ">
+    @if (isLoading()) {
+    <!-- Loading State -->
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <span class="ml-3 text-gray-600">Loading user details...</span>
+    </div>
+    } @else if (error()) {
+    <!-- Error State -->
+    <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div class="ml-3">
+                <h3 class="text-sm font-medium text-red-800">Error</h3>
+                <div class="mt-2 text-sm text-red-700">{{ error() }}</div>
+            </div>
+        </div>
+    </div>
+    } @else if (user()) {
+    <!-- User Details Content -->
+    <!-- Profile Content -->
+    <div class="bg-white rounded-lg  ">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- Profile Picture Section -->
+            <div class="lg:col-span-1">
+                <div class="text-center">
+                    <img [src]="user()?.avatar || '/logo.png'" [alt]="user()?.fullName + ' profile picture'"
+                        class="h-40 w-40 rounded-lg object-cover mx-auto mb-4 border-2 border-gray-200">
+
+                    @if (isEditing()) {
+                    <div class="flex gap-3 justify-center max-w-xs mx-auto">
+                        <label
+                            class="flex items-center border-blue-500 gap-2 px-4 py-2 border text-blue-500 text-sm font-medium rounded-lg cursor-pointer hover:bg-blue-50 transition-colors text-center">
+                            <ng-icon name="matEditOutline"></ng-icon>
+                            Edit
+                            <input type="file" class="hidden" accept="image/*">
+                        </label>
+                        <button type="button"
+                            class="px-3 border border-gray-200 bg-white text-sm font-medium rounded-lg hover:bg-red-50 hover:border-red-300 transition-colors flex items-center justify-center">
+                            <ng-icon name="matDeleteOutline"></ng-icon>
+                        </button>
+                    </div>
+                    }
+                    <div class="mt-2">
+
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text- font-medium"
+                            [class]="user()?.active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+                            {{ user()?.active ? 'Active' : 'Inactive' }}
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Form Fields Section -->
+            <div class="lg:col-span-2">
+                @if (isEditing()) {
+                <!-- Edit Mode Form -->
+                <div class="max-h-[70vh] overflow-y-auto pr-2">
+                    <form [formGroup]="editForm" (ngSubmit)="saveChanges()" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Full Name -->
+                            <div class="space-y-1">
+                                <label for="fullName" class="block text-sm font-medium text-gray-700">Full Name</label>
+                                <input type="text" id="fullName" formControlName="fullName"
+                                    placeholder="Enter your full name"
+                                    class="w-full px-3 py-2m border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                @if (editForm.get('fullName')?.invalid && editForm.get('fullName')?.touched) {
+                                <p class="text-red-500 text-xs">Full name is required</p>
+                                }
+                            </div>
+
+                            @if(user()?.role=="CUSTOMER"){
+                            <div class="space-y-1">
+                                <label for="companyId" class="block text-sm font-medium text-gray-700">Company *</label>
+                                <select id="companyId" formControlName="companyId"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white">
+                                    <option value="">Select a company</option>
+                                    @for (company of companies(); track company.id) {
+                                    <option [value]="company.id">{{ company.name }}</option>
+                                    }
+                                </select>
+                                @if (editForm.get('companyId')?.invalid && editForm.get('companyId')?.touched) {
+                                <p class="text-red-500 text-xs">Company selection is required</p>
+                                }
+                            </div>
+                            }
+                            <!-- Email (Full Width) -->
+                            <div class="md:col-span-2 space-y-1">
+                                <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                                <input type="email" id="email" formControlName="email"
+                                    placeholder="Enter your email address"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                @if (editForm.get('email')?.invalid && editForm.get('email')?.touched) {
+                                <p class="text-red-500 text-xs">Valid email is required</p>
+                                }
+                            </div>
+
+                            <!-- Phone -->
+                            <div class="space-y-1">
+                                <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                                <input type="tel" id="phone" formControlName="phone" placeholder="+1 (555) 000-0000"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+
+                            <!-- Role (Read Only) -->
+                            <div class="space-y-1">
+                                <label class="block text-sm font-medium text-gray-700">Role</label>
+                                <input type="text" [value]="user()?.role" readonly
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+
+                        <!-- Password Section -->
+                        <div class="rounded-lg p-4 mt-6">
+                            <h4 class="font-medium text-gray-900 mb-3">Update Password</h4>
+
+                            <!-- Password Options -->
+                            <div class="flex space-x-6 mb-3">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" [checked]="passwordOptions.autoGenerate"
+                                        (change)="setAutoGenerate()" name="passwordOption"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                    <span class="ml-2 text-sm text-gray-700">Auto-generate</span>
+                                </label>
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="radio" [checked]="!passwordOptions.autoGenerate"
+                                        (change)="setCustomPassword()" name="passwordOption"
+                                        class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                    <span class="ml-2 text-sm text-gray-700">Custom password</span>
+                                </label>
+                            </div>
+
+                            <!-- Password Input -->
+                            <div class="flex space-x-2">
+                                <div class="flex-1">
+                                    <input [type]="passwordOptions.showPassword ? 'text' : 'password'"
+                                        formControlName="password" [readonly]="passwordOptions.autoGenerate"
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        [class.bg-gray-100]="passwordOptions.autoGenerate"
+                                        placeholder="New password (leave empty to keep current)">
+                                </div>
+                                <button type="button" (click)="togglePasswordVisibility()"
+                                    class="px-3 py-2 border border-gray-300 rounded-lg hover:text-gray-600">
+                                    <ng-icon
+                                        [name]="passwordOptions.showPassword ? 'matVisibilityOffOutline' : 'matVisibilityOutline'"
+                                        size="16"></ng-icon>
+                                </button>
+                                @if (passwordOptions.autoGenerate) {
+                                <button type="button" (click)="generatePassword()"
+                                    class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                                    Generate
+                                </button>
+                                }
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Leave empty to keep the current password unchanged</p>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="flex justify-end space-x-3 pt-6 mt-6 border-t border-gray-200">
+                            <button type="button" (click)="close()"
+                                class="px-4 py-2 text-gray-700  border-2 rounded-lg hover:bg-gray-200 transition-colors">
+                                Cancel
+                            </button>
+                            <button type="submit" [disabled]="editForm.invalid"
+                                class="px-4 py-2 border-2 hover:bg-orange-600   rounded-lg  transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                } @else {
+                <!-- View Mode -->
+                <div class="space-y-6">
+
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">Full Name</label>
+                            <p class="px-3 py-2 border  rounded-lg">{{ user()?.fullName ||
+                                'Not provided' }}</p>
+                        </div>
+                        @if(user()?.role=="CUSTOMER"){
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">Company</label>
+                            <p class="px-3 py-2 border  rounded-lg">
+                                {{getCompanyName(user()!)}}</p>
+                        </div>
+
+                        }
+
+                        <div class="md:col-span-2 space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">Email Address</label>
+                            <p class="px-3 py-2 border  rounded-lg">{{ user()?.email }}</p>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">Phone Number</label>
+                            <p class="px-3 py-2 border  rounded-lg">{{ user()?.phone ||
+                                'Not provided' }}</p>
+                        </div>
+
+
+
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">Role</label>
+                            <p class="px-3 py-2   border  rounded-lg capitalize">{{
+                                user()?.role }}</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                }
+            </div>
+        </div>
+        @if(!isEditing()){ 
+        <!-- Footer Section -->
+        <div class="flex items-center justify-between mt-6  ">
+            @if (user()?.createdAt) {
+            <div class="text-sm text-gray-600">
+                <span class="font-medium">Member Since:</span>
+                <span class="ml-2">{{ user()?.createdAt | date:'mediumDate' }}</span>
+            </div>
+            }
+            <button (click)="startEdit()"
+                class="inline-flex items-center px-4 py-2    border-2 rounded-lg  hover:bg-orange-600 transition-colors">
+                <ng-icon name="matEditOutline" class="mr-2" size="16"></ng-icon>
+                Edit Profile
+            </button>
+        </div>
+        }
+
+    </div>
+    }
+</div>

@@ -1,0 +1,27 @@
+# Angular
+dist/
+.angular/
+.vite/
+node_modules/
+*/node_modules/
+tmp/
+temp/
+.env
+.env.*
+
+# System
+.DS_Store
+Thumbs.db
+
+# Uploads
+uploads/
+temp/
+tmp/
+
+
+# IDEs
+.vscode/
+.idea/
+
+
+docs/

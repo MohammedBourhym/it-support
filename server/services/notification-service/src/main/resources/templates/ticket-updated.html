@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Updated</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #ffc107; color: #333; padding: 20px; text-align: center; }
+        .content { padding: 20px; background-color: #f9f9f9; }
+        .ticket-info { background-color: white; padding: 15px; border-left: 4px solid #ffc107; margin: 15px 0; }
+        .button { background-color: #ffc107; color: #333; padding: 10px 20px; text-decoration: none; border-radius: 5px; }
+        .footer { text-align: center; padding: 20px; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Ticket Updated</h1>
+        </div>
+        <div class="content">
+            <h2>Ticket #<span th:text="${ticketId}">123</span> has been updated</h2>
+            <div class="ticket-info">
+                <p><strong>Title:</strong> <span th:text="${ticketTitle}">Sample Ticket</span></p>
+                <p><strong>Updated By:</strong> <span th:text="${updatedBy}">Support Agent</span></p>
+                <p><strong>Update:</strong> <span th:text="${updateMessage}">Status changed</span></p>
+            </div>
+            <p>Your support ticket has been updated with new information.</p>
+            <p>Please check the ticket details for the latest updates and any required actions.</p>
+            <p style="text-align: center;">
+                <a th:href="${ticketUrl}" href="#" class="button">View Ticket</a>
+            </p>
+        </div>
+        <div class="footer">
+            <p>© 2025 IT Access. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
